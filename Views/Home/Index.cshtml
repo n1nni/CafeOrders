@@ -1,0 +1,66 @@
+﻿@* =====================================================================
+   VIEW (V) — Views/Home/Index.cshtml
+   HomeController.Index() → return View(vm) → ეს ფაილი.
+
+   @model — ამ ხედის მოდელის ტიპი. ამის შემდეგ `Model` ტიპიზებულია:
+   Model.Menu, Model.Activity... (IntelliSense მუშაობს).
+
+   ხედი მხოლოდ აჩვენებს! აქ არ ვითვლით, არ ვინახავთ, სერვისს არ ვიძახებთ.
+   ===================================================================== *@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "მენიუ";
+}
+
+<h1 class="mb-3"> კაფე „MVC“</h1>
+
+<p class="text-muted">
+    სულ შეკვეთა: <strong>@Model.TotalOrders</strong> ·
+    მზადაა: <strong>@Model.ReadyOrders</strong>
+</p>
+
+<div class="row">
+    <div class="col-md-7">
+        <h4>მენიუ</h4>
+        <table class="table align-middle">
+            <thead><tr><th>კერძი</th><th>ფასი</th><th>მომზადება</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Menu)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Price.ToString("0.00") ₾</td>
+                    @* @( ) — გამოსახულება. CookTicks × 10 წამი (თაიმერის ინტერვალი) *@
+                    <td>~@(item.CookTicks * 10 + 10) წმ</td>
+                    <td>
+                        @* asp-route-menuItemId → /Orders/Create?menuItemId=3 *@
+                        <a class="btn btn-sm btn-primary"
+                           asp-controller="Orders" asp-action="Create"
+                           asp-route-menuItemId="@item.Id">შეკვეთა</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-5">
+        <h4>📡 აქტივობა <small class="text-muted fs-6">(ივენთებიდან)</small></h4>
+        @* ეს სია ივსება ActivityLog-ის მიერ, როცა OrderPlaced და
+           StatusChanged ივენთები ისროლება. განაახლე გვერდი (F5)
+           და ნახავ, როგორ ამატებს თაიმერი ახალ ხაზებს. *@
+        @if (Model.Activity.Count == 0)
+        {
+            <p class="text-muted">ჯერ არაფერი მომხდარა. გააკეთე პირველი შეკვეთა!</p>
+        }
+        else
+        {
+            <ul class="list-group small font-monospace">
+                @foreach (var line in Model.Activity)
+                {
+                    <li class="list-group-item">@line</li>
+                }
+            </ul>
+        }
+    </div>
+</div>

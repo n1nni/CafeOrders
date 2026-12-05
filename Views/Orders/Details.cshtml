@@ -1,0 +1,36 @@
+@* =====================================================================
+   Views/Orders/Details.cshtml — ერთი შეკვეთა
+   URL: /Orders/Details/5  →  OrdersController.Details(5)
+   ===================================================================== *@
+@model Order
+@{
+    ViewData["Title"] = $"შეკვეთა #{Model.Id}";
+}
+
+@* სანამ მზად არ არის — ავტომატური განახლება ყოველ 3 წამში *@
+@if (Model.Status != OrderStatus.Ready)
+{
+    <meta http-equiv="refresh" content="3" />
+}
+
+<h1>შეკვეთა #@Model.Id</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">სტუმარი</dt>     <dd class="col-sm-9">@Model.CustomerName</dd>
+    <dt class="col-sm-3">კერძი</dt>       <dd class="col-sm-9">@Model.Quantity × @Model.Item.Name</dd>
+    <dt class="col-sm-3">ჯამი</dt>        <dd class="col-sm-9">@Model.Total.ToString("0.00") ₾</dd>
+    <dt class="col-sm-3">შეიქმნა</dt>     <dd class="col-sm-9">@Model.CreatedAt.ToString("HH:mm:ss")</dd>
+    <dt class="col-sm-3">სტატუსი</dt>
+    <dd class="col-sm-9"><partial name="_StatusBadge" model="Model.Status" /></dd>
+</dl>
+
+@if (Model.Status == OrderStatus.Ready)
+{
+    <div class="alert alert-info">🍽 შეკვეთა მზადაა, შეგიძლიათ გაიტანოთ!</div>
+}
+else
+{
+    <p class="text-muted">⏳ გვერდი თავად განახლდება, როცა თაიმერი სტატუსს შეცვლის…</p>
+}
+
+<a asp-action="Index">← ყველა შეკვეთა</a>

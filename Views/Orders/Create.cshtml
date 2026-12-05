@@ -1,0 +1,59 @@
+@* =====================================================================
+   Views/Orders/Create.cshtml — ახალი შეკვეთის ფორმა
+   GET  /Orders/Create  → ცარიელი ფორმა
+   POST /Orders/Create  → შეცდომის შემთხვევაში იგივე ხედი, შეცდომებით
+
+   Tag Helper-ები:
+     asp-action="Create"       → <form action="/Orders/Create" method="post">
+                                  + ფარული __RequestVerificationToken (CSRF)
+     asp-for="CustomerName"    → name="CustomerName" id="CustomerName" value="..."
+                                  + data-val-* ატრიბუტები ბრაუზერის ვალიდაციისთვის
+     asp-validation-for        → შეცდომის ტექსტი კონკრეტული ველისთვის
+     asp-items                 → <option>-ები ჩამოსაშლელ სიაში
+   ===================================================================== *@
+@model CreateOrderViewModel
+@{
+    ViewData["Title"] = "ახალი შეკვეთა";
+}
+
+<h1>ახალი შეკვეთა</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            @* ModelOnly — მხოლოდ ზოგადი შეცდომები (არა კონკრეტული ველის) *@
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                @* asp-for label-ზე იღებს [Display(Name = "...")] ტექსტს *@
+                <label asp-for="CustomerName" class="form-label"></label>
+                <input asp-for="CustomerName" class="form-control" autofocus />
+                <span asp-validation-for="CustomerName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MenuItemId" class="form-label"></label>
+                <select asp-for="MenuItemId" asp-items="Model.MenuItems" class="form-select">
+                    <option value="">-- აირჩიეთ --</option>
+                </select>
+                <span asp-validation-for="MenuItemId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                @* int ტიპის გამო asp-for თავად წერს type="number" *@
+                <label asp-for="Quantity" class="form-label"></label>
+                <input asp-for="Quantity" class="form-control" min="1" max="10" />
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">შეკვეთა</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-link">გაუქმება</a>
+        </form>
+    </div>
+</div>
+
+@* ბრაუზერის ვალიდაციის სკრიპტები (jQuery Validation Unobtrusive).
+   სცადე: DevTools → Settings → Disable JavaScript → სერვერი მაინც დაიჭერს შეცდომას. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

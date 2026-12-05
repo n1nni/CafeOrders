@@ -1,0 +1,16 @@
+@* =====================================================================
+   Partial view — ხედის პატარა, მრავალჯერ გამოსაყენებელი ნაწილი.
+   „_“ სახელის დასაწყისში = კონვენცია: ცალკე გვერდი არ არის.
+   გამოყენება:  <partial name="_StatusBadge" model="order.Status" />
+   ===================================================================== *@
+@model OrderStatus
+@{
+    var (css, text) = Model switch
+    {
+        OrderStatus.New     => ("bg-secondary", "🆕 ახალი"),
+        OrderStatus.Cooking => ("bg-warning text-dark", "🔥 მზადდება"),
+        OrderStatus.Ready   => ("bg-success", "✅ მზადაა"),
+        _                   => ("bg-light", Model.ToString())
+    };
+}
+<span class="badge @css">@text</span>

@@ -1,0 +1,56 @@
+@* =====================================================================
+   Views/Orders/Index.cshtml — შეკვეთების სია
+   მოდელი: IReadOnlyList<Order> (OrdersController.Index-იდან)
+   ===================================================================== *@
+@model IReadOnlyList<Order>
+@{
+    ViewData["Title"] = "შეკვეთები";
+    var current = ViewData["Status"] as OrderStatus?;   // აქტიური ფილტრი
+}
+
+@* გვერდი ყოველ 5 წამში თავად განახლდება — ასე „ცოცხლად“ ჩანს,
+   როგორ ცვლის თაიმერი სტატუსებს სერვერზე. (JavaScript არ გვჭირდება;
+   უფრო თანამედროვე გზა — SignalR ან Blazor, ლექცია 12.) *@
+<meta http-equiv="refresh" content="5" />
+
+<h1>შეკვეთები</h1>
+
+@* ფილტრის ღილაკები: asp-route-status → ?status=Ready *@
+<div class="btn-group mb-3">
+    <a class="btn btn-outline-secondary @(current == null ? "active" : "")"
+       asp-action="Index">ყველა</a>
+    @foreach (var s in Enum.GetValues<OrderStatus>())
+    {
+        <a class="btn btn-outline-secondary @(current == s ? "active" : "")"
+           asp-action="Index" asp-route-status="@s">@s</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">შეკვეთები არ არის.
+        <a asp-action="Create">შექმენი პირველი</a>.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr><th>#</th><th>სტუმარი</th><th>კერძი</th><th>ჯამი</th><th>სტატუსი</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.Id</td>
+                @* @o.CustomerName ავტომატურად HTML-encode-დება — XSS დაცვა.
+                   სცადე სახელად <script>alert(1)</script> — ტექსტად გამოჩნდება. *@
+                <td>@o.CustomerName</td>
+                <td>@o.Quantity × @o.Item.Name</td>
+                <td>@o.Total.ToString("0.00") ₾</td>
+                <td><partial name="_StatusBadge" model="o.Status" /></td>
+                <td><a asp-action="Details" asp-route-id="@o.Id">დეტალები</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
